@@ -1,0 +1,37 @@
+# SignBridge training config
+seed: 42
+output_dir: runs/wlasl100
+
+data:
+  manifest: data/keypoints/manifest.csv   # path,label,split
+  max_len: 64            # frames fed to the model (longer clips are resampled)
+  cache: true            # keep landmarks in RAM
+  augment:
+    p_flip: 0.5
+    rot_deg: 15
+    scale: [0.85, 1.15]
+    shear: 0.15
+    speed: [0.75, 1.3]
+    p_frame_drop: 0.1
+    p_hand_drop: 0.1
+    noise_std: 0.003
+
+model:
+  d_model: 256
+  n_heads: 8
+  n_layers: 4
+  ff_mult: 4
+  dropout: 0.25
+
+train:
+  epochs: 150
+  batch_size: 64
+  lr: 5.0e-4
+  weight_decay: 0.05
+  warmup_frac: 0.05
+  label_smoothing: 0.1
+  grad_clip: 1.0
+  num_workers: 4
+  patience: 30           # early stopping on val top-1
+  amp: true              # mixed precision on CUDA
+  wandb: false           # set true + `wandb login` to log online

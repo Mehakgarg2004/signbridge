@@ -1,0 +1,9 @@
+data/
+runs/
+export*/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+*.task
+wandb/
+.venv/

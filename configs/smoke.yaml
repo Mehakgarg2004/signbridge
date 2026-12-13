@@ -1,0 +1,22 @@
+# Tiny CPU run on synthetic data: checks the whole pipeline in ~1 minute.
+seed: 0
+output_dir: runs/smoke
+data:
+  manifest: data/synthetic/manifest.csv
+  max_len: 48
+  cache: true
+  augment: {p_flip: 0.5, rot_deg: 10, scale: [0.9, 1.1], shear: 0.1, speed: [0.8, 1.2],
+            p_frame_drop: 0.05, p_hand_drop: 0.05, noise_std: 0.002}
+model: {d_model: 96, n_heads: 4, n_layers: 2, ff_mult: 2, dropout: 0.1}
+train:
+  epochs: 12
+  batch_size: 32
+  lr: 1.0e-3
+  weight_decay: 0.01
+  warmup_frac: 0.1
+  label_smoothing: 0.05
+  grad_clip: 1.0
+  num_workers: 0
+  patience: 50
+  amp: false
+  wandb: false

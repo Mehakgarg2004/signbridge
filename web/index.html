@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignBridge: Sign Language to Speech</title>
+<meta name="description" content="Real-time American Sign Language recognition in your browser: MediaPipe landmarks + a Transformer, running on-device with ONNX Runtime Web.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<style>
+  :root { --bg:#0d0f12; --panel:#15181d; --line:#252a32; --text:#e8e6e1; --muted:#8a8f98; --accent:#f59e0b; --blue:#38bdf8; --ok:#4ade80; --err:#f87171; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 Inter, system-ui, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 60px; }
+  header { display:flex; align-items:end; justify-content:space-between; gap:20px; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:18px; }
+  h1 { font: 400 52px/1 'Instrument Serif', serif; margin:0; letter-spacing:-0.5px; }
+  h1 em { color: var(--accent); }
+  .tag { color: var(--muted); max-width: 520px; margin: 8px 0 0; }
+  .links a { margin-left: 16px; font-size: 14px; text-decoration: none; }
+  main { display:grid; grid-template-columns: minmax(0,1.55fr) minmax(300px,1fr); gap:22px; margin-top:22px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } h1 { font-size: 40px; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .stage { position:relative; aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:#090a0c; }
+  video, canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+  canvas { transition: box-shadow .2s; }
+  canvas.signing { box-shadow: inset 0 0 0 3px var(--accent); }
+  #placeholder { position:absolute; inset:0; display:grid; place-items:center; text-align:center; color:var(--muted); padding:30px; }
+  #placeholder b { display:block; font: 400 30px 'Instrument Serif', serif; color: var(--text); margin-bottom: 6px; }
+  .controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  button { font: 600 14px Inter; border-radius: 9px; border: 1px solid var(--line); background:#1d2128; color:var(--text); padding: 10px 16px; cursor:pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #1a1205; }
+  button:disabled { opacity:.45; cursor: default; }
+  .pill { font: 500 12px 'JetBrains Mono', monospace; padding: 5px 10px; border-radius: 99px; border:1px solid var(--line); color: var(--muted); margin-left:auto; }
+  .pill.ok { color: var(--ok); border-color: #1f3a29; } .pill.live { color: var(--accent); border-color:#4a3410; } .pill.err { color: var(--err); }
+  label.small { font-size: 13px; color: var(--muted); display:flex; align-items:center; gap:8px; }
+  h2 { font: 600 12px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin: 0 0 10px; }
+  .sentence { font: 400 34px/1.2 'Instrument Serif', serif; min-height: 42px; margin: 0 0 16px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; min-height: 30px; margin-bottom: 18px; }
+  .chip { font: 500 13px 'JetBrains Mono', monospace; background:#22262e; border:1px solid var(--line); padding:4px 9px; border-radius:6px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .bar { display:grid; grid-template-columns: 110px 1fr 42px; gap:10px; align-items:center; font-size:13px; margin:6px 0; }
+  .bar .lbl { font-family: 'JetBrains Mono', monospace; overflow:hidden; text-overflow:ellipsis; }
+  .track { height: 8px; background:#22262e; border-radius:99px; overflow:hidden; }
+  .track span { display:block; height:100%; background: var(--muted); border-radius:99px; }
+  .bar.hit .track span { background: var(--accent); }
+  .pct { text-align:right; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  ol#history { margin:0; padding-left: 20px; color: var(--muted); max-height: 140px; overflow:auto; }
+  .vocabhead { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+  input[type=search] { background:#0f1115; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font: 14px Inter; width: 180px; }
+  #vocab { display:flex; flex-wrap:wrap; gap:6px; max-height: 210px; overflow:auto; }
+  .word { font: 500 12px 'JetBrains Mono', monospace; color: var(--text); text-decoration:none; border:1px solid var(--line); border-radius:6px; padding:3px 8px; }
+  .word:hover { border-color: var(--accent); color: var(--accent); }
+  .how { margin-top: 22px; display:grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  @media (max-width: 900px) { .how { grid-template-columns: 1fr 1fr; } }
+  .step { border:1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--panel); }
+  .step b { font: 500 12px 'JetBrains Mono', monospace; color: var(--accent); }
+  .step p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .stats { display:flex; gap: 26px; flex-wrap: wrap; margin-top: 22px; }
+  .stat b { display:block; font: 400 36px 'Instrument Serif', serif; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  footer { margin-top: 30px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Sign<em>Bridge</em></h1>
+      <p class="tag">Sign in front of your webcam and SignBridge reads out what you signed. Everything runs on your device: the video never leaves your browser.</p>
+    </div>
+    <nav class="links"><a href="#how">How it works</a><a href="https://github.com/Mehakgarg2004/signbridge" target="_blank" rel="noopener">GitHub ↗</a></nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div id="placeholder"><div><b>Camera is off</b>Sit about an arm's length away with your upper body and hands in view. Sign one word, lower your hands, then sign the next. Pause for 2 seconds to finish a sentence.</div></div>
+      </div>
+      <div class="controls">
+        <button id="start" class="primary" disabled>Start camera</button>
+        <button id="done">Finish sentence</button>
+        <button id="clear">Clear</button>
+        <label class="small">Confidence <input id="threshold" type="range" min="0.1" max="0.9" step="0.05" value="0.35"><span id="thVal">35%</span></label>
+        <label class="small"><input id="speak" type="checkbox" checked> Speak</label>
+        <span id="status" class="pill">Loading…</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h2>Sentence</h2>
+      <p id="sentence" class="sentence">—</p>
+      <h2>Recognised signs</h2>
+      <div id="glosses" class="chips"></div>
+      <h2>Last prediction</h2>
+      <div id="top"><span class="muted">Top-3 guesses for each sign appear here.</span></div>
+      <h2 style="margin-top:18px">History</h2>
+      <ol id="history"></ol>
+    </aside>
+  </main>
+
+  <section class="panel" style="margin-top:22px">
+    <div class="vocabhead"><h2 style="margin:0">Vocabulary · <span id="vocabCount"></span></h2><input id="search" type="search" placeholder="Search signs…"></div>
+    <div id="vocab"></div>
+    <p class="muted" style="margin:10px 0 0">Click a word to see how it is signed in ASL.</p>
+  </section>
+
+  <section id="how">
+    <div class="how">
+      <div class="step"><b>01 · Track</b><p>MediaPipe finds 25 body and 2×21 hand landmarks in every frame, in the browser (WebGL).</p></div>
+      <div class="step"><b>02 · Segment</b><p>Hand presence and wrist motion split the stream into individual signs.</p></div>
+      <div class="step"><b>03 · Encode</b><p>530-d features: shoulder-normalised pose, hand shape and velocity.</p></div>
+      <div class="step"><b>04 · Recognise</b><p>A 4-layer Transformer trained on WLASL runs via ONNX Runtime Web (WASM).</p></div>
+      <div class="step"><b>05 · Speak</b><p>Glosses are turned into a sentence and read aloud with the Web Speech API.</p></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <footer>Trained on <a href="https://dxli94.github.io/WLASL/" target="_blank" rel="noopener">WLASL</a> (C-UDA, research use only). Accuracy varies with lighting, camera angle and signer. This is a research demo, not an interpreter.</footer>
+</div>
+<script type="module" src="app.js"></script>
+<script type="module">
+  fetch('model/summary.json').then(r => r.ok ? r.json() : null).then(s => {
+    if (!s) return;
+    const el = document.getElementById('stats');
+    el.innerHTML = [
+      [`${(s.top1 * 100).toFixed(1)}%`, `top-1 accuracy · ${s.dataset} test set`],
+      [`${(s.top5 * 100).toFixed(1)}%`, 'top-5 accuracy'],
+      [s.params || '3.4M', 'model parameters'],
+      [s.latency_ms ? `${s.latency_ms} ms` : '~1 ms', 'inference per sign (CPU)'],
+    ].map(([b, t]) => `<div class="stat"><b>${b}</b><span>${t}</span></div>`).join('');
+  }).catch(() => {});
+</script>
+</body>
+</html>
