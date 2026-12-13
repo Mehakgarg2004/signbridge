@@ -6,7 +6,7 @@ ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/di
 
 const $ = id => document.getElementById(id);
 const video = $('video'), canvas = $('overlay'), ctx = canvas.getContext('2d');
-const state = { glosses: [], lastSignAt: 0, running: false, threshold: 0.35, speak: true, fps: 0 };
+const state = { glosses: [], lastSignAt: 0, running: false, threshold: 0.5, speak: true, fps: 0 };
 let pose, hands, session, labels, maxLen = 64, segmenter = new Segmenter();
 
 function setStatus(text, kind = '') {
@@ -105,7 +105,10 @@ function renderGlosses() {
     : '<span class="muted">Signs you make appear here…</span>';
 }
 function renderTop(top) {
-  $('top').innerHTML = top.map(([l, p], i) => `
+  const unsure = top[0][1] < state.threshold;
+  $('top').innerHTML = (unsure
+    ? `<p class="unsure">Not sure what that was, so nothing was added. The sign may not be in the vocabulary below.</p>`
+    : '') + top.map(([l, p], i) => `
     <div class="bar ${i === 0 && p >= state.threshold ? 'hit' : ''}">
       <span class="lbl">${l}</span><span class="track"><span style="width:${(p * 100).toFixed(1)}%"></span></span>
       <span class="pct">${(p * 100).toFixed(0)}%</span></div>`).join('');

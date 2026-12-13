@@ -46,6 +46,7 @@
   .track span { display:block; height:100%; background: var(--muted); border-radius:99px; }
   .bar.hit .track span { background: var(--accent); }
   .pct { text-align:right; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .unsure { color: var(--accent); font-size: 13px; margin: 0 0 8px; }
   ol#history { margin:0; padding-left: 20px; color: var(--muted); max-height: 140px; overflow:auto; }
   .vocabhead { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
   input[type=search] { background:#0f1115; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font: 14px Inter; width: 180px; }
@@ -78,13 +79,13 @@
       <div class="stage">
         <video id="video" playsinline muted></video>
         <canvas id="overlay"></canvas>
-        <div id="placeholder"><div><b>Camera is off</b>Sit about an arm's length away with your upper body and hands in view. Sign one word, lower your hands, then sign the next. Pause for 2 seconds to finish a sentence.</div></div>
+        <div id="placeholder"><div><b>Camera is off</b>Sit about an arm's length away with your upper body and hands in view. Use signs from the vocabulary list below. Sign one word, lower your hands, then sign the next. Pause for 2 seconds to finish a sentence.</div></div>
       </div>
       <div class="controls">
         <button id="start" class="primary" disabled>Start camera</button>
         <button id="done">Finish sentence</button>
         <button id="clear">Clear</button>
-        <label class="small">Confidence <input id="threshold" type="range" min="0.1" max="0.9" step="0.05" value="0.35"><span id="thVal">35%</span></label>
+        <label class="small">Confidence <input id="threshold" type="range" min="0.1" max="0.9" step="0.05" value="0.5"><span id="thVal">50%</span></label>
         <label class="small"><input id="speak" type="checkbox" checked> Speak</label>
         <span id="status" class="pill">Loading…</span>
       </div>
