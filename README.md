@@ -120,18 +120,22 @@ cd web && python -m http.server 8000      # open http://localhost:8000
 
 ## Results
 
-| Dataset | Classes | Top-1 | Top-5 | Latency (CPU, INT8) |
-|---|---|---|---|---|
-| WLASL100 | 100 | | | |
-| INCLUDE | 263 | | | |
-| Custom | | | | |
+| Dataset | Classes | Train / Val / Test clips | Test top-1 | Test top-5 | Model | Latency (CPU) |
+|---|---|---|---|---|---|---|
+| WLASL100 | 100 | 748 / 165 / 100 | **71.0%** | **90.0%** | 3.4M params · 3.6 MB INT8 ONNX | 4.3 ms / sign |
 
-For reference, published keypoint-based models report roughly 60–80% top-1 on WLASL100,
-and pixel-based I3D reports about 65%. Raising your number through ablations (see roadmap) is a
-strong story for interviews.
+Trained on CPU in a Kaggle notebook (`kaggle/signbridge_wlasl.ipynb`): 1,013 clips → MediaPipe
+landmarks → 164 epochs (early-stopped; best val top-1 72.7% at epoch 124). The test split is the official
+WLASL100 test split and was never used for model selection. ONNX export matches PyTorch to 2e-6;
+INT8 quantisation shrinks the model 3.8× (13.7 → 3.6 MB) with 100% argmax agreement and
+cuts latency from 5.2 to 4.3 ms (median, 48 frames, including feature building).
 
-Smoke test (synthetic data, this repo): ONNX matches PyTorch to 1e-6, INT8 agrees 100% on argmax,
-and inference takes about 1 ms per sign on CPU, excluding MediaPipe.
+![Confusion matrix](docs/results/confusion_test.png)
+
+Full per-class accuracy and most-confused pairs: [`docs/results/eval_test.json`](docs/results/eval_test.json);
+training curve: [`docs/results/log.csv`](docs/results/log.csv).
+For context, published pose-based models report roughly 60–80% top-1 on WLASL100
+(pixel-based I3D ≈ 65.9%).
 
 ## Project structure
 ```

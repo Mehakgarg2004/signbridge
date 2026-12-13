@@ -1,0 +1,235 @@
+{
+  "split": "test",
+  "n": 100,
+  "top1": 0.71,
+  "top5": 0.9,
+  "per_class_accuracy": {
+    "accident": 1.0,
+    "africa": 1.0,
+    "all": 1.0,
+    "apple": null,
+    "basketball": 1.0,
+    "bed": null,
+    "before": 0.6666666666666666,
+    "bird": 1.0,
+    "birthday": 1.0,
+    "black": null,
+    "blue": 1.0,
+    "book": null,
+    "bowling": 0.0,
+    "brown": 1.0,
+    "but": 0.5,
+    "can": 1.0,
+    "candy": 0.3333333333333333,
+    "chair": null,
+    "change": 1.0,
+    "cheat": 1.0,
+    "city": 1.0,
+    "clothes": 1.0,
+    "color": 0.0,
+    "computer": 1.0,
+    "cook": null,
+    "cool": 1.0,
+    "corn": 0.5,
+    "cousin": 1.0,
+    "cow": 0.0,
+    "dance": null,
+    "dark": 0.5,
+    "deaf": 1.0,
+    "decide": null,
+    "doctor": 1.0,
+    "dog": 1.0,
+    "drink": 1.0,
+    "eat": null,
+    "enjoy": null,
+    "family": null,
+    "fine": 0.0,
+    "finish": 0.0,
+    "fish": 1.0,
+    "forget": 1.0,
+    "full": 1.0,
+    "give": 0.5,
+    "go": 1.0,
+    "graduate": null,
+    "hat": null,
+    "hearing": 1.0,
+    "help": 1.0,
+    "hot": null,
+    "how": 0.5,
+    "jacket": null,
+    "kiss": 0.0,
+    "language": 1.0,
+    "last": 0.5,
+    "later": null,
+    "letter": 1.0,
+    "like": 0.5,
+    "man": null,
+    "many": null,
+    "medicine": 0.0,
+    "meet": 1.0,
+    "mother": null,
+    "need": null,
+    "no": 1.0,
+    "now": 1.0,
+    "orange": null,
+    "paint": null,
+    "paper": null,
+    "pink": null,
+    "pizza": 0.0,
+    "play": 1.0,
+    "pull": 1.0,
+    "purple": 1.0,
+    "right": 0.0,
+    "same": 0.0,
+    "school": null,
+    "secretary": 1.0,
+    "shirt": 0.5,
+    "short": 1.0,
+    "son": null,
+    "study": 1.0,
+    "table": null,
+    "tall": 1.0,
+    "tell": 1.0,
+    "thanksgiving": 1.0,
+    "thin": 0.0,
+    "thursday": null,
+    "time": 0.0,
+    "walk": 1.0,
+    "want": 0.0,
+    "what": 0.6666666666666666,
+    "white": 1.0,
+    "who": 1.0,
+    "woman": 1.0,
+    "work": 1.0,
+    "wrong": 1.0,
+    "year": 1.0,
+    "yes": 1.0
+  },
+  "top_confusions": [
+    {
+      "true": "before",
+      "pred": "enjoy",
+      "count": 1
+    },
+    {
+      "true": "bowling",
+      "pred": "dog",
+      "count": 1
+    },
+    {
+      "true": "but",
+      "pred": "no",
+      "count": 1
+    },
+    {
+      "true": "candy",
+      "pred": "dog",
+      "count": 1
+    },
+    {
+      "true": "candy",
+      "pred": "hearing",
+      "count": 1
+    },
+    {
+      "true": "color",
+      "pred": "accident",
+      "count": 1
+    },
+    {
+      "true": "corn",
+      "pred": "basketball",
+      "count": 1
+    },
+    {
+      "true": "cow",
+      "pred": "cousin",
+      "count": 1
+    },
+    {
+      "true": "dark",
+      "pred": "computer",
+      "count": 1
+    },
+    {
+      "true": "fine",
+      "pred": "last",
+      "count": 1
+    },
+    {
+      "true": "finish",
+      "pred": "later",
+      "count": 1
+    },
+    {
+      "true": "give",
+      "pred": "purple",
+      "count": 1
+    },
+    {
+      "true": "how",
+      "pred": "graduate",
+      "count": 1
+    },
+    {
+      "true": "kiss",
+      "pred": "eat",
+      "count": 1
+    },
+    {
+      "true": "kiss",
+      "pred": "tall",
+      "count": 1
+    },
+    {
+      "true": "last",
+      "pred": "before",
+      "count": 1
+    },
+    {
+      "true": "like",
+      "pred": "same",
+      "count": 1
+    },
+    {
+      "true": "medicine",
+      "pred": "cook",
+      "count": 1
+    },
+    {
+      "true": "pizza",
+      "pred": "no",
+      "count": 1
+    },
+    {
+      "true": "pizza",
+      "pred": "wrong",
+      "count": 1
+    },
+    {
+      "true": "right",
+      "pred": "give",
+      "count": 1
+    },
+    {
+      "true": "right",
+      "pred": "no",
+      "count": 1
+    },
+    {
+      "true": "same",
+      "pred": "yes",
+      "count": 1
+    },
+    {
+      "true": "shirt",
+      "pred": "thursday",
+      "count": 1
+    },
+    {
+      "true": "thin",
+      "pred": "cool",
+      "count": 1
+    }
+  ]
+}

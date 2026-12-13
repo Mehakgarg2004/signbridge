@@ -1,0 +1,10 @@
+{
+  "dataset": "WLASL100",
+  "n_train": 748,
+  "n_test": 100,
+  "top1": 0.71,
+  "top5": 0.9,
+  "latency_ms": 4.3,
+  "params": "3.4M",
+  "size_mb": 3.6
+}

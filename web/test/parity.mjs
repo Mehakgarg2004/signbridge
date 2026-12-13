@@ -1,4 +1,4 @@
-// node web/test/parity.mjs <model.onnx>
+// node web/test/parity.mjs <model.onnx> [logit_tolerance]
 // Checks the JS feature pipeline + ONNX Runtime against Python reference outputs.
 import fs from 'node:fs';
 import ort from 'onnxruntime-node';
@@ -32,6 +32,7 @@ console.log(`features max|diff| = ${worstF.toExponential(2)}`);
 console.log(`logits   max|diff| = ${worstL.toExponential(2)} | argmax match ${argmaxOk}/${fx.cases.length}`);
 console.log(`segmenter JS ${JSON.stringify(lens)} vs Python ${JSON.stringify(fx.seg_lens)}`);
 console.log(`gloss: ${glossToText(['ME', 'WATER', 'WANT'])} | ${glossToText(['WHERE', 'YOU', 'LIVE'])}`);
-const ok = worstF < 1e-3 && worstL < 1e-2 && argmaxOk === fx.cases.length && JSON.stringify(lens) === JSON.stringify(fx.seg_lens);
+const tolL = Number(process.argv[3] ?? 1e-2); // use ~5e-2 for INT8 (dynamically quantised) models
+const ok = worstF < 1e-3 && worstL < tolL && argmaxOk === fx.cases.length && JSON.stringify(lens) === JSON.stringify(fx.seg_lens);
 console.log(ok ? 'PARITY OK' : 'PARITY FAILED');
 process.exit(ok ? 0 : 1);
